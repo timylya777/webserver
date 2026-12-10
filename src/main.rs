@@ -1,7 +1,37 @@
 use std::net::TcpListener;
+use std::net::TcpStream;
 use std::io::Write;
 use std::io::BufReader;
 use std::io::BufRead;
+use std::collections::HashMap;
+
+enum Method {
+    Get,
+    Post,
+    Other
+}
+
+struct Request {
+    method: Method,
+    path: String,
+    headers: HashMap<String, String>
+}
+
+    fn parse(stream: &TcpStream) -> Option<Request> {
+    let request_vec: Vec<String> =  BufReader::new(stream)
+        .lines()
+        .map(|r| r.unwrap())
+        .take_while(|n| ! n.is_empty())
+        .collect();
+    if request_vec.is_empty() {return None;}
+    let first_line: Vec<&str> = request_vec[0].split_whitespace().collect();
+    if first_line.len() != 3 {return None;}
+    let method = match first_line[0] {
+        "GET" => Method::Get, 
+        "POST" => Method::Post,
+        _ => Method::Other 
+    };
+}
 
 fn main() -> std::io::Result<()>  {
     let mut console = std::io::stdout();
